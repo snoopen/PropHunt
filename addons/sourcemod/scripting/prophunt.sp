@@ -157,6 +157,10 @@ ConVar ph_setup_time;
 ConVar ph_round_time;
 ConVar ph_relay_name;
 ConVar ph_gravity_modifier;
+ConVar ph_whistle_enable;
+ConVar ph_whistle_interval;
+ConVar ph_whistle_interval_decrease;
+ConVar ph_whistle_interval_min;
 
 ConVar mp_bonusroundtime;
 ConVar tf_arena_round_time;
@@ -174,6 +178,7 @@ ConVar tf_arena_round_time;
 #include "prophunt/sdkhooks.sp"
 #include "prophunt/util.sp"
 #include "prophunt/ph_fake_prop.sp"
+#include "prophunt/whistle.sp"
 
 public Plugin myinfo =
 {
@@ -189,24 +194,25 @@ public void OnPluginStart()
 	GameData gameconf = new GameData("prophunt");
 	if (!gameconf)
 		SetFailState("Could not find prophunt gamedata");
-	
+
 	PSM_Init("ph_enabled", gameconf);
 	PSM_AddPluginStateChangedHook(OnPluginStateChanged);
-	
+
 	Offsets_Init(gameconf);
 	SDKCalls_Init(gameconf);
-	
+
 	delete gameconf;
-	
+
 	DHooks_Init();
 	Console_Init();
 	ConVars_Init();
 	Events_Init();
 	Forwards_Init();
-	
+	Whistle_Init();
+
 	LoadTranslations("common.phrases");
 	LoadTranslations("prophunt.phrases");
-	
+
 	g_PropConfigs = new ArrayList(sizeof(PropConfig));
 	
 	// Read global prop config

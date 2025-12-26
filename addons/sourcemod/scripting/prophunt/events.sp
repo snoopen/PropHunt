@@ -139,7 +139,10 @@ static void OnGameEvent_teamplay_round_start(Event event, const char[] name, boo
 static void OnGameEvent_teamplay_round_win(Event event, const char[] name, bool dontBroadcast)
 {
 	delete g_ControlPointBonusTimer;
-	
+
+	// Stop whistle timer
+	StopWhistleTimer();
+
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!IsClientInGame(client))
@@ -172,7 +175,7 @@ static void OnGameEvent_teamplay_round_win(Event event, const char[] name, bool 
 			}
 		}
 	}
-	
+
 	// Always switch teams on round end
 	SDKCall_CTeamplayRules_SetSwitchTeams(true);
 }
@@ -251,19 +254,23 @@ static Action Timer_RefreshControlPointBonus(Handle timer)
 static Action EntityOutput_OnSetupFinished(const char[] output, int caller, int activator, float delay)
 {
 	g_InSetup = false;
-	
+
 	// Setup control point bonus
 	g_ControlPointBonusTimer = CreateTimer(ph_bonus_refresh_interval.FloatValue, Timer_RefreshControlPointBonus, _, TIMER_REPEAT);
 	TriggerTimer(g_ControlPointBonusTimer);
-	
+
+	// Start whistle timer if enabled
+	if (ph_whistle_enable.BoolValue)
+		StartWhistleTimer();
+
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!IsClientInGame(client))
 			continue;
-		
+
 		if (TF2_GetClientTeam(client) != TFTeam_Hunters)
 			continue;
-		
+
 		TF2Attrib_RemoveCustomPlayerAttribute(client, "no_attack");
 	}
 	
