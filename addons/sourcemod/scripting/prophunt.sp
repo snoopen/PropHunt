@@ -105,23 +105,11 @@ enum PHPropType
 
 char g_DefaultTauntSounds[][] =
 {
-	"Halloween.BlackCat",
-	"Halloween.Gremlin",
-	"Halloween.Werewolf",
-	"Halloween.Witch",
-	"Halloween.Banshee",
-	"Halloween.CrazyLaugh",
-	"Halloween.SFX",
-	"Halloween.Stabby",
-	"Fundraiser.Bell",
-	"Fundraiser.Tingsha",
-	"Fundraiser.PrayerBowl",
-	"Samurai.Exaltation",
-	"Samurai.Koto",
-	"Summer.Fireworks",
-	"Game.HappyBirthdayNoiseMaker",
-	"soccer.vuvezela",
-	"xmas.jingle_noisemaker"
+	"prophunt/whistle/065594_coach-whistle-88613-trimmed.mp3",
+	"prophunt/whistle/calling-whistle-41861-trimmed.mp3",
+	"prophunt/whistle/referee-whistle-blow-gymnasium-6320-trimmed.mp3",
+	"prophunt/whistle/short-whistle-97350-trimmed.mp3",
+	"prophunt/whistle/whiste-100608-trimmed.mp3"
 };
 
 // Globals
@@ -496,10 +484,19 @@ public void TF2Items_OnGiveNamedItem_Post(int client, char[] classname, int item
 void Precache()
 {
 	AddFileToDownloadsTable("sound/" ... SOUND_LAST_PROP);
-	
+
 	PrecacheSound("#" ... SOUND_LAST_PROP);
 	PrecacheSound(LOCK_SOUND);
 	PrecacheSound(UNLOCK_SOUND);
+
+	// Precache custom whistle sounds
+	for (int i = 0; i < sizeof(g_DefaultTauntSounds); i++)
+	{
+		char buffer[PLATFORM_MAX_PATH];
+		Format(buffer, sizeof(buffer), "sound/%s", g_DefaultTauntSounds[i]);
+		AddFileToDownloadsTable(buffer);
+		PrecacheSound(g_DefaultTauntSounds[i]);
+	}
 }
 
 void OnPluginStateChanged(bool enabled)

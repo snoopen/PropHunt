@@ -88,12 +88,12 @@ static void PlayRandomTauntSound(int client)
 {
 	// Pick a random sound from the default taunt sounds array
 	int soundIndex = GetRandomInt(0, sizeof(g_DefaultTauntSounds) - 1);
-	char soundName[64];
+	char soundName[PLATFORM_MAX_PATH];
 	strcopy(soundName, sizeof(soundName), g_DefaultTauntSounds[soundIndex]);
 
 	// Call the forward to allow other plugins to modify the sound
 	Forwards_OnTaunt(client, soundName, sizeof(soundName));
 
-	// Emit the sound from the player's position
-	EmitGameSoundToAll(soundName, client);
+	// Emit the sound from the player's position (custom MP3 file)
+	EmitSoundToAll(soundName, client, SNDCHAN_STATIC, 85);
 }
